@@ -3,7 +3,7 @@ General: let's use TS for time series. Let's use "entity" to mean either edge or
 Personal comments/opinions are marked with **Name:**.
 
 # General principles
-* TSs can be associated with both nodes and edges (e.g. a TS for gene expression levels associated to nodes and a TS for a predicted regulatory effect of one gene on the other associated with edges)
+* TSs can be associated with both nodes and edges (e.g. a TS for gene expression levels associated to nodes and a TS for a predicted regulatory effect of one gene on the other associated with edges). In principle TS can also be associated with a network, but I do not see many use cases for that.
 * TSs should behave similarly to columns in entity tables - i.e. the "type" of the series is defined once for the network and individual rows have their specific data, but conforming to the given type. 
   
   _Note: The above assumes that in a typical network all TSs have defined values for most nodes. I guess this is true in practice. Further if you need specific data for each node, the plugin would have to be very flexible and complicated to help with all of the thousands of possible scenarios._
@@ -50,6 +50,8 @@ OTOH, computed TSs could be a different beast than data-based TSs and not have a
 Once again, the actual implementations of computed TSs could be provided by additional plugins.
 
 Last but not least, Computed TSs could also perform operations on multiple TSs (e.g. average) which would automatically update with changes to input data. In most cases you would probably want to actually store the computed result separately, but I see some interesting uses for automatically updating TSs.
+
+Storage-wise, if TS definitions are stored in a separate table, plugins have enough flexibility to store anything they need to define their TS implementations (add columns for plugin-specific data etc.).
 
 ## Sets of TSs
 
