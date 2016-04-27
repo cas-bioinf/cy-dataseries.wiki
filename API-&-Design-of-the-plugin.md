@@ -1,0 +1,68 @@
+General: let's use TS for time series. Let's use "entity" to mean either edge or a node.
+
+Personal comments/opinions are marked with **Name:**.
+
+# General principles
+* TSs can be associated with both nodes and edges (e.g. a TS for gene expression levels associated to nodes and a TS for a predicted regulatory effect of one gene on the other associated with edges)
+* TSs should behave similarly to columns in entity tables - i.e. the "type" of the series is defined once for the network and individual rows have their specific data, but conforming to the given type. 
+  
+  _Note: The above assumes that in a typical network all TSs have defined values for most nodes. I guess this is true in practice. Further if you need specific data for each node, the plugin would have to be very flexible and complicated to help with all of the thousands of possible scenarios._
+* In particular, the time points at which the data in the TS is defined are part of the "type".
+
+
+# Data type of time points
+The plugin could either be made to handle TS of any type supported by Cytoscape, or we could limit it to just double.
+* **Pros of using doubles only**
+  * Simple API
+  * There are a lot of operations on TSs that make sense only for doubles: e.g., interpolation, moving average, averaging multiple TSs
+  * TSs of doubles can be visualised straightforwardly (as a line chart), TSs of other types require completely different visualisation approach
+  * TSs of discrete types would probably have a lot of repeated values in consecutive time points and would therefore be better handled by [DynNetwork](http://apps.cytoscape.org/apps/dynnetwork).
+* **Cons of using doubles only**
+  * Someone will certainly have use cases for other data types.
+
+**Martin**: At present I guess a better way is to stick with doubles and if there is a need to handle discrete TS, have a different plugin handle that with visualisation and TS operations tailored to the discrete case - when handling both discrete and continous TSs in one code, a lot of methods would just start with an `if (isDiscrete())` anyway...
+
+# Time series storage
+
+
+I see 3 basic reasonable ways to store TSs in Cytoscape:
+
+1. A bunch of columns in the entity table
+2. A a single list column in the entity table
+3. A separate table where each column (except a primary key) represents a time point. The entity table then has a column that references the primary key of the separate table.
+
+I think 1 and 2 are the preferred ways, both having strengths for different use cases, but I can envision sensible uses of 3. The important point is that there is no single best way to store the data. Therefor the plugin should be flexible in data storage.
+
+The public TS interface defines a list of _input columns_ in the entity table that define the data. For 1) it is all the columns involved, for 2) it is the single list column and for 3) it is the column containing the key. It is important that the input columns are part of the API so that you can check dependencies or prevent columns from deletion if they are part of a TS.
+
+The TS further contains the definition (list) of time points. It is also has a method to provide the actual TS data (a list of values) given a CyRow. However, the way the input columns are transformed to yield a list of values for the TS is different across implementations. 
+A nice feature of the above design is that it is possible to let plugins register their own TS implementations to define their own storage schemes for TSs if necessary (e.g. task specific database), while taking advantage of all TS support provided by the core or other plugins. 
+
+## Distraction: Computed TSs
+
+Getting a bit ahead of ourselves, the scheme lets you have a TS that is computed - e.g. the input columns represent a coefficients of a polynomial that you then evaluate at all the time points. Now this maybe a little clunky in some scenarios, because when the TS is computed why would you have a fixed list of time points? But in some cases, the computation depends heavily on the timepoints chosen (e.g. TS computed by numerically integrating a formula with the Euler method. **Martin:** I actually have a use case for this! ) so fixing the time points seems sensible and would simplify the API.
+
+OTOH, computed TSs could be a different beast than data-based TSs and not have any fixed time points. This would slightly simplify the API at the cost of some repititions in code and give you some nice "algebra" as in 
+
+    DataTS + InterpolationMethod = ComputedTS
+    ComputedTS + TimePoints = DataTS
+
+Once again, the actual implementations of computed TSs could be provided by additional plugins.
+
+## Sets of TSs
+
+The representation above however does not handle well sets of time series (e.g. repeated measurements of gene expression profiles). 
+
+**Martin:** I however do not think, there is a good way to support this without making the whole model ugly and ultra complicated. I guess that in Biology you usually have only few repeated measurements (if any) so adding separate TS for each measurement seems manageable. 
+
+# Type safety
+Should we enforce - at compile time - that a TS that is associated with edges cannot be used with nodes and vice versa?
+* **Pros**
+  * Type safety 
+* **Cons**
+  * Would require messy use of generics everywhere including things like `<? extends TimeSeries<? extends CyIdentifiable>>`
+  * I may want to have a TS shared by both edges and nodes.
+  * I would probably need runtime checks for TS correctnes (e.g. existence of input columns) anyway.
+  * Since TSs need to operate on CyRow anyway and there is IMHO no direct way to get a CyIdentifiable or at least the class of the associated CyIdentifiable from the CyRow or vice versa, type safety would force part of the API calls to include **both** CyIdentifiable/Class and CyRow where CyRow would suffice without type safety.
+
+**Martin:** I love type safety very much, but the cost seems quite high...
