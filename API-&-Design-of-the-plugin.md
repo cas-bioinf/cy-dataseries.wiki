@@ -49,6 +49,8 @@ OTOH, computed TSs could be a different beast than data-based TSs and not have a
 
 Once again, the actual implementations of computed TSs could be provided by additional plugins.
 
+Last but not least, Computed TSs could also perform operations on multiple TSs (e.g. average) which would automatically update with changes to input data. In most cases you would probably want to actually store the computed result separately, but I see some interesting uses for automatically updating TSs.
+
 ## Sets of TSs
 
 The representation above however does not handle well sets of time series (e.g. repeated measurements of gene expression profiles). 
@@ -66,3 +68,14 @@ Should we enforce - at compile time - that a TS that is associated with edges ca
   * Since TSs need to operate on CyRow anyway and there is IMHO no direct way to get a CyIdentifiable or at least the class of the associated CyIdentifiable from the CyRow or vice versa, type safety would force part of the API calls to include **both** CyIdentifiable/Class and CyRow where CyRow would suffice without type safety.
 
 **Martin:** I love type safety very much, but the cost seems quite high...
+
+# Current time
+For visualisation purposes (to map to visual properties) there should be a notion of "current time" so that a value of the TSs at current time can be fed to VizMap. I see two possibilites:
+
+1. Current time is kept in the network table (all TSs have the same current time)
+2. Current time is a property of the TS (each TS can have a different current time)
+
+The current time and TSs can then be made available as a formula for the equations package. We could also have an implicit hidden column for each TS showing the current time.
+
+Any thoughts?
+
