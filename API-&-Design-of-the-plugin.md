@@ -10,8 +10,8 @@ Personal comments/opinions are marked with **Name:**.
 * In particular, the time points at which the data in the TS is defined are part of the "type".
 
 
-# Data type of time points
-The plugin could either be made to handle TS of any type supported by Cytoscape, or we could limit it to just double.
+# Data type of individual TS elements
+The plugin could either be made to handle TS with elements of any type supported by Cytoscape, or we could limit it to just double (as in the current implementation).
 * **Pros of using doubles only**
   * Simple API
   * There are a lot of operations on TSs that make sense only for doubles: e.g., interpolation, moving average, averaging multiple TSs
