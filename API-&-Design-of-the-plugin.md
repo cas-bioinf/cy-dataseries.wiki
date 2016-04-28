@@ -96,5 +96,9 @@ Important things for visualization
 - it must be possible to see the numerical values, i.e. the table with TS data & the TS graphs at the same time. This is not working if the visualization is in the Table Panel (-> move to Results Panel).
 - multiple curves must be displayed, i.e. if selecting multiple nodes/edges with time course data multiple curves have to be shown
 
+# Performance
+Large TS have to be supported efficiently. Applications are for instance
+- affimetrix genome-scale time course measurement mapped on genome-scale metabolic networks (10 000 nodes, 48 time points)
+- dynamical FBA simulation in genome scale networks (~4000 nodes, 500 time points)
 
 Any thoughts?
