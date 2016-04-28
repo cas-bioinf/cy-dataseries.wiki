@@ -8,7 +8,11 @@ Personal comments/opinions are marked with **Name:**.
   
   _Note: The above assumes that in a typical network all TSs have defined values for most nodes. I guess this is true in practice. Further if you need specific data for each node, the plugin would have to be very flexible and complicated to help with all of the thousands of possible scenarios._
 * In particular, the time points at which the data in the TS is defined are part of the "type".
+* The mapping between time
 
+**Matthias**: 
+- The special case of TS with only 1 time point must be supported, i.e. code requiring more than 1 time point must handle the special case (for instance steady state as 1 time point timecourse).
+- Multiple TS per network must be supported
 
 # Data type of individual TS elements
 The plugin could either be made to handle TS with elements of any type supported by Cytoscape, or we could limit it to just double (as in the current implementation).
@@ -24,14 +28,19 @@ The plugin could either be made to handle TS with elements of any type supported
 
 # Time series storage
 
-
 I see 3 basic reasonable ways to store TSs in Cytoscape:
 
 1. A bunch of columns in the entity table
 2. A a single list column in the entity table
 3. A separate table where each column (except a primary key) represents a time point. The entity table then has a column that references the primary key of the separate table.
 
-I think 1 and 2 are the preferred ways, both having strengths for different use cases, but I can envision sensible uses of 3. The important point is that there is no single best way to store the data. Therefor the plugin should be flexible in data storage.
+I think 1 and 2 are the preferred ways, both having strengths for different use cases, but I can envision sensible uses of 3. The important point is that there is no single best way to store the data. Therefore the plugin should be flexible in data storage.
+
+**Matthias**: For me 3 is by far the preferred way.
+Con 1 & 2: This pollutes the entity table (many unneccessary columns and data is mixed with other attributes). The table becomes unreadable (I often have >100 time points which does not work putting them in columns)
+Con 1 & 2: It becomes very difficult to handle multiple timeseries. Most of my data are csv tables with time as rows and columns as ids. I have many of this table which I want to load for one network (many simulations), not only one table for the network. Storing just one such "experiment/simulation set of TS" as a separate table makes things much more easy and managable. One can just create a table per csv and set the reference to the respective table when it should be used. How would one store multiple TS for the same network with approach 1 & 2 ?
+Con 2: It becomes very difficult to work with the data. One has to create an internal table for the data analysis no matter what. In addition there are issues if the time points are not at the same times for different entities or unevenly spaced, ...
+Pro 3: One has one table per experiment/simulation which only contains the time series data. One can do the data analysis/visualization easily from this table(s). There is encapsulation of the TS data.
 
 The public TS interface defines a list of _input columns_ in the entity table that define the data. For 1) it is all the columns involved, for 2) it is the single list column and for 3) it is the column containing the key. It is important that the input columns are part of the API so that you can check dependencies or prevent columns from deletion if they are part of a TS.
 
@@ -42,7 +51,7 @@ A nice feature of the above design is that it is possible to let plugins registe
 
 Getting a bit ahead of ourselves, the scheme lets you have a TS that is computed - e.g. the input columns represent a coefficients of a polynomial that you then evaluate at all the time points. Now this maybe a little clunky in some scenarios, because when the TS is computed why would you have a fixed list of time points? But in some cases, the computation depends heavily on the timepoints chosen (e.g. TS computed by numerically integrating a formula with the Euler method. **Martin:** I actually have a use case for this! ) so fixing the time points seems sensible and would simplify the API.
 
-OTOH, computed TSs could be a different beast than data-based TSs and not have any fixed time points. This would slightly simplify the API at the cost of some repititions in code and give you some nice "algebra" as in 
+OTOH, computed TSs could be a different beast than data-based TSs and not have any fixed time points. This would slightly simplify the API at the cost of some repetitions in code and give you some nice "algebra" as in 
 
     DataTS + InterpolationMethod = ComputedTS
     ComputedTS + TimePoints = DataTS
@@ -58,6 +67,8 @@ Storage-wise, if TS definitions are stored in a separate table, plugins have eno
 The representation above however does not handle well sets of time series (e.g. repeated measurements of gene expression profiles). 
 
 **Martin:** I however do not think, there is a good way to support this without making the whole model ugly and ultra complicated. I guess that in Biology you usually have only few repeated measurements (if any) so adding separate TS for each measurement seems manageable. 
+**Matthias:** I think the data storage of a TS via a separate Table (see above 3.) supports multiple repeats very nice out of the box. For every repeated measurement/simulation one separate TS table can be added. One master (active TS) table reference exists. Switching the measurement/repeat is than just changing the reference the the active table. I mainly have simulation data which has many repeats and many time points, so an efficient way of switching between the TS is a crucial factor.
+
 
 # Type safety
 Should we enforce - at compile time - that a TS that is associated with edges cannot be used with nodes and vice versa?
@@ -79,5 +90,11 @@ For visualisation purposes (to map to visual properties) there should be a notio
 
 The current time and TSs can then be made available as a formula for the equations package. We could also have an implicit hidden column for each TS showing the current time.
 
-Any thoughts?
+# Visualization
+Important things for visualization
+- actual data points have to be shown (with some interpolation line if wanted), i.e. some 'o-' style
+- it must be possible to see the numerical values, i.e. the table with TS data & the TS graphs at the same time. This is not working if the visualization is in the Table Panel (-> move to Results Panel).
+- multiple curves must be displayed, i.e. if selecting multiple nodes/edges with time course data multiple curves have to be shown
 
+
+Any thoughts?
