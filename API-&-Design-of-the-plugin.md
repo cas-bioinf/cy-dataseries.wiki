@@ -8,11 +8,11 @@ Personal comments/opinions are marked with **Name:**.
   
   _Note: The above assumes that in a typical network all TSs have defined values for most nodes. I guess this is true in practice. Further if you need specific data for each node, the plugin would have to be very flexible and complicated to help with all of the thousands of possible scenarios._
 * In particular, the time points at which the data in the TS is defined are part of the "type".
-* The mapping between time
 
 **Matthias**: 
 - The special case of TS with only 1 time point must be supported, i.e. code requiring more than 1 time point must handle the special case (for instance steady state as 1 time point timecourse).
 - Multiple TS per network must be supported
+- It would be great if we could solve the more general problem of 'DataSeries', with the 'TimeSeries' being a special case of it. I.e. their is one column (Double) in the data which is changing for the different rows (in the case of a TS this is the time). In other cases this could be a condition which is varied (for instance different experimental conditions). Some functionality is than only available for TimeSeries and not the parent class 'DataSeries'. This would than allow to step through the condition analogue to stepping through time.
 
 # Data type of individual TS elements
 The plugin could either be made to handle TS with elements of any type supported by Cytoscape, or we could limit it to just double (as in the current implementation).
