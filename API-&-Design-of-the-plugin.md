@@ -14,6 +14,10 @@ Personal comments/opinions are marked with **Name:**.
 - Multiple TS per network must be supported
 - It would be great if we could solve the more general problem of 'DataSeries', with the 'TimeSeries' being a special case of it. I.e. their is one column (Double) in the data which is changing for the different rows (in the case of a TS this is the time). In other cases this could be a condition which is varied (for instance different experimental conditions). Some functionality is than only available for TimeSeries and not the parent class 'DataSeries'. This would than allow to step through the condition analogue to stepping through time.
 
+**Scooter**:
+- I don't think we can assume that most nodes are going to have TS data.  For example, if I'm mapping a TS expression array data set onto a pathway, there might be many nodes in the pathway that weren't part of the experiment.
+- I'm liking the idea of 'DataSeries', for several reasons.  First, it's a nice generalization.  If we think of TS for a second as a independent variable (time) and one or more dependent variables (say, expression), you can imagine lots of circumstances where we could have variations on this.  Second, most storage schemes we've talked about will work with a more general DataSeries, so we avoid duplicating work.  Third, it sort of resolves (to a limited extent) the issue talked about down below of discrete TS data at least for storage.  Much of the code dealing with accessing the data would work for both continuous and discrete data and multiple data types.  As has been pointed out, the specific TS app could be limited to double, but there's the possibility for other apps to build on the core data storage API.
+
 # Data type of individual TS elements
 The plugin could either be made to handle TS with elements of any type supported by Cytoscape, or we could limit it to just double (as in the current implementation).
 * **Pros of using doubles only**
@@ -25,6 +29,8 @@ The plugin could either be made to handle TS with elements of any type supported
   * Someone will certainly have use cases for other data types.
 
 **Martin**: At present I guess a better way is to stick with doubles and if there is a need to handle discrete TS, have a different plugin handle that with visualisation and TS operations tailored to the discrete case - when handling both discrete and continous TSs in one code, a lot of methods would just start with an `if (isDiscrete())` anyway...
+
+**Scooter**: If, as Matthias suggests, we're thinking about potentially thinking in terms of "Data Series" for a base API and Time Series as a specialization, then "Data Series" should certainly support all of the base types.  I agree that TS would only need to support double, at least for now.
 
 # Time series storage
 
@@ -46,6 +52,16 @@ The public TS interface defines a list of _input columns_ in the entity table th
 
 The TS further contains the definition (list) of time points. It is also has a method to provide the actual TS data (a list of values) given a CyRow. However, the way the input columns are transformed to yield a list of values for the TS is different across implementations. 
 A nice feature of the above design is that it is possible to let plugins register their own TS implementations to define their own storage schemes for TSs if necessary (e.g. task specific database), while taking advantage of all TS support provided by the core or other plugins. 
+
+**Scooter**:  If we're thinking of TS on top of DS, then many of the storage details are hidden at the DS layer.  We could use CyTables, but we certainly don't have to.  We can handle the session serialization separately.  About the only real advantage using CyTables has is that if they are associated with an entity, they will be serialized in the XGMML output.  I'm not sure that's a major advantage.  I would store the data using an internal data structure -- still tabular, of course, but with a header that includes all of the information about the dependent variables and their associated independent variables, or sets of independent variables that go together.  This would be *much* more efficient to work with from a computational point of view, and easier to hook up to various kinds of backends.  We could certainly implement something in the API that looks like CyTable (could even implement CyTable if we wanted to), but believe me, there is lots in the CyTable implementation that works really well for associating them with entities that we might not want to deal with.  So, I can think of an API that looks something like:
+
+`
+    public DataSeries getData(CyIdentifiable entity);
+    public int getDependentCount(DataSeries data);
+    public List<?> getIndependentData(DataSeries data);
+    public List<?> getDependentData(DataSeries data, int series);
+
+` 
 
 ## Distraction: Computed TSs
 
