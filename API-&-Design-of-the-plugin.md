@@ -55,13 +55,13 @@ A nice feature of the above design is that it is possible to let plugins registe
 
 **Scooter**:  If we're thinking of TS on top of DS, then many of the storage details are hidden at the DS layer.  We could use CyTables, but we certainly don't have to.  We can handle the session serialization separately.  About the only real advantage using CyTables has is that if they are associated with an entity, they will be serialized in the XGMML output.  I'm not sure that's a major advantage.  I would store the data using an internal data structure -- still tabular, of course, but with a header that includes all of the information about the dependent variables and their associated independent variables, or sets of independent variables that go together.  This would be *much* more efficient to work with from a computational point of view, and easier to hook up to various kinds of backends.  We could certainly implement something in the API that looks like CyTable (could even implement CyTable if we wanted to), but believe me, there is lots in the CyTable implementation that works really well for associating them with entities that we might not want to deal with.  So, I can think of an API that looks something like:
 
-`
-    public DataSeries getData(CyIdentifiable entity);
+    public List<DataTable> getAllDataTables(); // Add CyNetwork as an argument?
+    public DataSeries getData(DataTable dataTable, CyIdentifiable entity);
     public int getDependentCount(DataSeries data);
     public List<?> getIndependentData(DataSeries data);
     public List<?> getDependentData(DataSeries data, int series);
 
-` 
+The idea is that there are two layers: a DataTable which has a bunch of metadata and the actual data series for each entity.  There should be 0 or 1 independent data vectors and 1 or more dependent vectors.  That way, we can easily support things like scatterplot data.
 
 ## Distraction: Computed TSs
 
