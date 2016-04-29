@@ -1,36 +1,15 @@
-General: let's use TS for time series. Let's use "entity" to mean either edge or a node.
+General: let's use TS for time series, DS for data series. Let's use "entity" to mean either edge or a node.
 
 Personal comments/opinions are marked with **Name:**.
 
 # General principles
-* TSs can be associated with both nodes and edges (e.g. a TS for gene expression levels associated to nodes and a TS for a predicted regulatory effect of one gene on the other associated with edges). In principle TS can also be associated with a network, but I do not see many use cases for that.
-* TSs should behave similarly to columns in entity tables - i.e. the "type" of the series is defined once for the network and individual rows have their specific data, but conforming to the given type. 
-  
-  _Note: The above assumes that in a typical network all TSs have defined values for most nodes. I guess this is true in practice. Further if you need specific data for each node, the plugin would have to be very flexible and complicated to help with all of the thousands of possible scenarios._
-* In particular, the time points at which the data in the TS is defined are part of the "type".
+* The basic unit is a data series (DS). A DS consists of an independent variable (e.g. experiment condition) and one or more dependent variables (say, expression). The dependent variables are linked to an entity by a foreign key. TS is then a specific type of DS with time as independent variable and values of type double. This nicely units both discrete and continuous use cases. 
+* DSs can be associated with both nodes and edges (e.g. a TS for gene expression levels associated to nodes and a TS for a predicted regulatory effect of one gene on the other associated with edges). In principle DS can also be associated with a network, but I do not see many use cases for that.
+- The special case of DS with only 1 time point must be supported, i.e. code requiring more than 1 value of the independent variable must handle the special case (for instance steady state as 1 time point timecourse).
+- Multiple DS per network must be supported
+- We should not assume that most nodes in the network are going to have DS data.  For example, if I'm mapping a DS of expression array data set onto a pathway, there might be many nodes in the pathway that weren't part of the experiment.
+- TSs have additional methods for the specific use cases. They allow for direct access to an array od doubles (double[][]) for high performence computations where necessary.
 
-**Matthias**: 
-- The special case of TS with only 1 time point must be supported, i.e. code requiring more than 1 time point must handle the special case (for instance steady state as 1 time point timecourse).
-- Multiple TS per network must be supported
-- It would be great if we could solve the more general problem of 'DataSeries', with the 'TimeSeries' being a special case of it. I.e. their is one column (Double) in the data which is changing for the different rows (in the case of a TS this is the time). In other cases this could be a condition which is varied (for instance different experimental conditions). Some functionality is than only available for TimeSeries and not the parent class 'DataSeries'. This would than allow to step through the condition analogue to stepping through time.
-
-**Scooter**:
-- I don't think we can assume that most nodes are going to have TS data.  For example, if I'm mapping a TS expression array data set onto a pathway, there might be many nodes in the pathway that weren't part of the experiment.
-- I'm liking the idea of 'DataSeries', for several reasons.  First, it's a nice generalization.  If we think of TS for a second as a independent variable (time) and one or more dependent variables (say, expression), you can imagine lots of circumstances where we could have variations on this.  Second, most storage schemes we've talked about will work with a more general DataSeries, so we avoid duplicating work.  Third, it sort of resolves (to a limited extent) the issue talked about down below of discrete TS data at least for storage.  Much of the code dealing with accessing the data would work for both continuous and discrete data and multiple data types.  As has been pointed out, the specific TS app could be limited to double, but there's the possibility for other apps to build on the core data storage API.
-
-# Data type of individual TS elements
-The plugin could either be made to handle TS with elements of any type supported by Cytoscape, or we could limit it to just double (as in the current implementation).
-* **Pros of using doubles only**
-  * Simple API
-  * There are a lot of operations on TSs that make sense only for doubles: e.g., interpolation, moving average, averaging multiple TSs
-  * TSs of doubles can be visualised straightforwardly (as a line chart), TSs of other types require completely different visualisation approach
-  * TSs of discrete types would probably have a lot of repeated values in consecutive time points and would therefore be better handled by [DynNetwork](http://apps.cytoscape.org/apps/dynnetwork).
-* **Cons of using doubles only**
-  * Someone will certainly have use cases for other data types.
-
-**Martin**: At present I guess a better way is to stick with doubles and if there is a need to handle discrete TS, have a different plugin handle that with visualisation and TS operations tailored to the discrete case - when handling both discrete and continous TSs in one code, a lot of methods would just start with an `if (isDiscrete())` anyway...
-
-**Scooter**: If, as Matthias suggests, we're thinking about potentially thinking in terms of "Data Series" for a base API and Time Series as a specialization, then "Data Series" should certainly support all of the base types.  I agree that TS would only need to support double, at least for now.
 
 # Time series storage
 
@@ -64,6 +43,14 @@ A nice feature of the above design is that it is possible to let plugins registe
 
 The idea is that there are two layers: a DataTable which has a bunch of metadata and the actual data series for each entity.  There should be 0 or 1 independent data vectors and 1 or more dependent vectors.  That way, we can easily support things like scatterplot data.
 
+**Martin:**
+I like the idea of the DataTable/DataSeries/TimeSeries "hierarchy" - that is a nice extension.
+But to play devil's advocate a little - having our own data storage increases implementation effort (custom storage, custom tabular display, custom editing, ...) and sacrifices some interoperability with other plugins (e.g. I will not be able to use the data series directly with the CyNi plugin for network inference which works on CyTable). What we get is increased performance, which sounds nice, but will someone eventually perform high-performance tasks in Cytoscape? I guess that people that need heavy processing use R/numpy/Matlab/etc. anyway and then use Cytoscape only for visualisation. And the people that are not programmers and use Cytoscape as the main tool will only import data, perform some very rudimentary preprocesssing (normalization, interpolation) and then visualise. So I am not sure performance is such a big issue. Nevertheless, I think custom storage is still preferred, but I wanted to name those issues. 
+
+For more practical concerns: I would consider differentiating between returning writeable and non-writeable data (i.e. whether changes to the returned list/array will affect the stored data). This would both make the code more readable (I explicitly state that I will modify the data I got from the method) and allow us to throw an error when writing is not possible - e.g. if I construct a double[][] from a data table that is stored in a different way, I simply cannot reflect the changes automatically. Or we could just state in the contract, that the user of the API should never ever modify the data returned and use separate setXXX methods for modifying the data.
+
+Im also now in favor of ditching the link to CyNetwork as in the proposed API. Will save us a lot of trouble while the use cases that need to limit a DS to only a single network/subnetwork in the session seem obscure.
+
 ## Distraction: Computed TSs
 
 Getting a bit ahead of ourselves, the scheme lets you have a TS that is computed - e.g. the input columns represent a coefficients of a polynomial that you then evaluate at all the time points. Now this maybe a little clunky in some scenarios, because when the TS is computed why would you have a fixed list of time points? But in some cases, the computation depends heavily on the timepoints chosen (e.g. TS computed by numerically integrating a formula with the Euler method. **Martin:** I actually have a use case for this! ) so fixing the time points seems sensible and would simplify the API.
@@ -81,11 +68,12 @@ Storage-wise, if TS definitions are stored in a separate table, plugins have eno
 
 ## Sets of TSs
 
-The representation above however does not handle well sets of time series (e.g. repeated measurements of gene expression profiles). 
+Sets of time series (e.g. repeated measurements of gene expression profiles) are handled by simply adding multiple TSs to the network. If all processing methods just have the source TS as a parameter, this should work rather nicely.
+It could also be possible to add another layer of indirection, i.e. to have a "virtual" TS that delegates all calls to a target TS and then change the target TS from a GUI.
 
-**Martin:** I however do not think, there is a good way to support this without making the whole model ugly and ultra complicated. I guess that in Biology you usually have only few repeated measurements (if any) so adding separate TS for each measurement seems manageable. 
-**Matthias:** I think the data storage of a TS via a separate Table (see above 3.) supports multiple repeats very nice out of the box. For every repeated measurement/simulation one separate TS table can be added. One master (active TS) table reference exists. Switching the measurement/repeat is than just changing the reference the the active table. I mainly have simulation data which has many repeats and many time points, so an efficient way of switching between the TS is a crucial factor.
+# Storage of DS metadata
 
+Once we decide how to store the actual DS data, we need to know how to store the metadata (type of series, etc.). If we want to let plugins provide their own storage types/computed DSs, this needs to be public and needs to let plugins add plugin-specific metadata. I think a CyTable (similar to the "Time Series Table" in the prototype) would serve well in this context. The table would contain name and type of the DS and we would then maintain a mapping type -> provider. The provider would then read data from its specific columns in the table to construct the actual DS instance.
 
 # Type safety
 Should we enforce - at compile time - that a TS that is associated with edges cannot be used with nodes and vice versa?
@@ -107,15 +95,21 @@ For visualisation purposes (to map to visual properties) there should be a notio
 
 The current time and TSs can then be made available as a formula for the equations package. We could also have an implicit hidden column for each TS showing the current time.
 
+We could also provide the value fo the TS at current time as a virtual column...
+
 # Visualization
 Important things for visualization
 - actual data points have to be shown (with some interpolation line if wanted), i.e. some 'o-' style
 - it must be possible to see the numerical values, i.e. the table with TS data & the TS graphs at the same time. This is not working if the visualization is in the Table Panel (-> move to Results Panel).
 - multiple curves must be displayed, i.e. if selecting multiple nodes/edges with time course data multiple curves have to be shown
+**Martin:** - should multiple TSs/TSs from multiple entities be shown side by side or rather over each other in a single chart? Obviously the best way is to let the user decide, but what should be our first implementation?
+
+
 
 # Performance
 Large TS have to be supported efficiently. Applications are for instance
 - affimetrix genome-scale time course measurement mapped on genome-scale metabolic networks (10 000 nodes, 48 time points)
 - dynamical FBA simulation in genome scale networks (~4000 nodes, 500 time points)
+
 
 Any thoughts?
