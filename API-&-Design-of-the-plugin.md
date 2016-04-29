@@ -10,6 +10,7 @@ Personal comments/opinions are marked with **Name:**.
 - We should not assume that most nodes in the network are going to have DS data.  For example, if I'm mapping a DS of expression array data set onto a pathway, there might be many nodes in the pathway that weren't part of the experiment.
 - TSs have additional methods for the specific use cases. They allow for direct access to an array od doubles (double[][]) for high performence computations where necessary.
 
+Ideas on the actual API methods have been put at [[API-variants]]
 
 # Time series storage
 
