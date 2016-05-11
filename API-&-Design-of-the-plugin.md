@@ -3,12 +3,24 @@ General: let's use TS for time series, DS for data series. Let's use "entity" to
 Personal comments/opinions are marked with **Name:**.
 
 # General principles
-* The basic unit is a data series (DS). A DS consists of an independent variable (e.g. experiment condition) and one or more dependent variables (say, expression). The dependent variables are linked to an entity by a foreign key. TS is then a specific type of DS with time as independent variable and values of type double. This nicely units both discrete and continuous use cases. 
-* DSs can be associated with both nodes and edges (e.g. a TS for gene expression levels associated to nodes and a TS for a predicted regulatory effect of one gene on the other associated with edges). In principle DS can also be associated with a network, but I do not see many use cases for that.
-- The special case of DS with only 1 time point must be supported, i.e. code requiring more than 1 value of the independent variable must handle the special case (for instance steady state as 1 time point timecourse).
+* The basic unit is a data series (DS). A DS consists of:
+  * an **independent variable X** (e.g. experiment condition) with N states X<sub>1</sub>, ..., X<sub>N</sub>
+  * one or more **dependent variables Y<sub>1</sub>, .., Y<sub>M</sub>** (e.g. expression)
+  * a **linking of dependent variables** to an entity by a foreign key (edge, node, no linking). Not all dependent variables need a linking.
+TS is then a specific type of DS with time as independent variable and values of type double. This nicely unites both discrete and continuous use cases. 
+
+![](https://raw.githubusercontent.com/martincerny/cy-timeseries/master/docs/timeseries.png)
+
+* The independent variables of DSs can be associated with both nodes and edges, i.e. the linking, (e.g. a TS for gene expression levels associated to nodes and a TS for a predicted regulatory effect of one gene on the other associated with edges). 
+  * The linking is based on a unique id of the independent variables which is mapped to edge and node SUIDs (via an attribute).
+  * In principle DS can also be associated with a network, but I do not see many use cases for that.
+  * The mapping between the dependent variables and entities must not be complete, i.e. part some independent variables do not need an linked entity. 
+  * An independent variable could be linked to multiple entities (e.g. in a metabolic network the cofactors are often represented by multiple nodes in the network, like ATP. All these cofactor nodes should be linked to the same dependent variable) (How to handle this? groups?)
+* The special case of DS with only 1 time point must be supported, i.e. code requiring more than 1 value of the independent variable must handle the special case (for instance steady state as 1 time point timecourse).
 - Multiple DS per network must be supported
-- We should not assume that most nodes in the network are going to have DS data.  For example, if I'm mapping a DS of expression array data set onto a pathway, there might be many nodes in the pathway that weren't part of the experiment.
+- We should not assume that most nodes in the network are going to have DS data.  For example, if I'm mapping a DS of expression array data set onto a pathway, there might be many nodes in the pathway that weren't part of the experiment (no complete linking).
 - TSs have additional methods for the specific use cases. They allow for direct access to an array od doubles (double[][]) for high performence computations where necessary.
+- Mixed linkings could be supported, i.e a DS can link some independent variables to nodes, other to edges (this could be handled internally by separating the different linkings of the DS)
 
 Ideas on the actual API methods have been put at [[API-variants]]
 
