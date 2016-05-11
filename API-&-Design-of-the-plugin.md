@@ -6,21 +6,21 @@ Personal comments/opinions are marked with **Name:**.
 * The basic unit is a data series (DS). A DS consists of:
   * an **independent variable X** (e.g. experiment condition) with N states X<sub>1</sub>, ..., X<sub>N</sub>
   * one or more **dependent variables Y<sub>1</sub>, .., Y<sub>M</sub>** (e.g. expression)
-  * a **linking of dependent variables** to an entity by a foreign key (edge, node, no linking). Not all dependent variables need a linking.
+  * a **linking of dependent variables** to an entity by a foreign key (edge, node). 
 TS is then a specific type of DS with time as independent variable and values of type double. This nicely unites both discrete and continuous use cases. 
 
 ![](https://raw.githubusercontent.com/martincerny/cy-timeseries/master/docs/timeseries.png)
 
-* The independent variables of DSs can be associated with both nodes and edges, i.e. the linking, (e.g. a TS for gene expression levels associated to nodes and a TS for a predicted regulatory effect of one gene on the other associated with edges). 
-  * The linking is based on a unique id of the independent variables which is mapped to edge and node SUIDs (via an attribute).
-  * In principle DS can also be associated with a network, but I do not see many use cases for that.
-  * The mapping between the dependent variables and entities must not be complete, i.e. part some independent variables do not need an linked entity. 
-  * An independent variable could be linked to multiple entities (e.g. in a metabolic network the cofactors are often represented by multiple nodes in the network, like ATP. All these cofactor nodes should be linked to the same dependent variable) (How to handle this? groups?)
+* Linking
+  * The independent variables of DSs can be associated with both nodes and edges, i.e. the linking, (e.g. a TS for gene expression levels associated to nodes and a TS for a predicted regulatory effect of one gene on the other associated with edges). 
+  * The linking is based on a unique id/foreign key of the independent variables which is mapped to edge and node SUIDs (resolving the foreign key in one of the columns of edge or node table). In principle DS can also be associated with a network, but I do not see many use cases for that.
+  * The mapping between the dependent variables and entities must not be complete (no complete linking), i.e. part some independent variables do not need an linked entity. E.g., if mapping a DS of expression data on a pathway, there might be many nodes in the pathway that weren't part of the experiment.
+  * An independent variable could be linked to multiple entities (e.g. in a metabolic network the cofactors are often represented by multiple nodes in the network, like ATP. All these cofactor nodes should be linked to the same dependent variable). The linking is performed via an attribute which is not unique: A node/edge has exactly 1 or 0 dependent variables associated, but one dependent variable could link to multiple nodes/edges
 * The special case of DS with only 1 time point must be supported, i.e. code requiring more than 1 value of the independent variable must handle the special case (for instance steady state as 1 time point timecourse).
 - Multiple DS per network must be supported
-- We should not assume that most nodes in the network are going to have DS data.  For example, if I'm mapping a DS of expression array data set onto a pathway, there might be many nodes in the pathway that weren't part of the experiment (no complete linking).
-- TSs have additional methods for the specific use cases. They allow for direct access to an array od doubles (double[][]) for high performence computations where necessary.
+- DSs have additional methods for the specific use cases. They allow for direct access to an array or doubles (double[][]) for high performance computations where necessary.
 - Mixed linkings could be supported, i.e a DS can link some independent variables to nodes, other to edges (this could be handled internally by separating the different linkings of the DS)
+- Some of the data will be NA values. This has to be handled.
 
 Ideas on the actual API methods have been put at [[API-variants]]
 
@@ -35,7 +35,7 @@ I see 3 basic reasonable ways to store TSs in Cytoscape:
 I think 1 and 2 are the preferred ways, both having strengths for different use cases, but I can envision sensible uses of 3. The important point is that there is no single best way to store the data. Therefore the plugin should be flexible in data storage.
 
 **Matthias**: For me 3 is by far the preferred way.
-- Con 1 & 2: This pollutes the entity table (many unneccessary columns and data is mixed with other attributes). The table becomes unreadable (I often have >100 time points which does not work putting them in columns)
+- Con 1 & 2: This pollutes the entity table (many unnecessary columns and data is mixed with other attributes). The table becomes unreadable (I often have >100 time points which does not work putting them in columns)
 - Con 1 & 2: It becomes very difficult to handle multiple timeseries. Most of my data are csv tables with time as rows and columns as ids. I have many of this table which I want to load for one network (many simulations), not only one table for the network. Storing just one such "experiment/simulation set of TS" as a separate table makes things much more easy and managable. One can just create a table per csv and set the reference to the respective table when it should be used. How would one store multiple TS for the same network with approach 1 & 2 ?
 - Con 2: It becomes very difficult to work with the data. One has to create an internal table for the data analysis no matter what. In addition there are issues if the time points are not at the same times for different entities or unevenly spaced, ...
 - Pro 3: One has one table per experiment/simulation which only contains the time series data. One can do the data analysis/visualization easily from this table(s). There is encapsulation of the TS data.
@@ -45,7 +45,7 @@ The public TS interface defines a list of _input columns_ in the entity table th
 The TS further contains the definition (list) of time points. It is also has a method to provide the actual TS data (a list of values) given a CyRow. However, the way the input columns are transformed to yield a list of values for the TS is different across implementations. 
 A nice feature of the above design is that it is possible to let plugins register their own TS implementations to define their own storage schemes for TSs if necessary (e.g. task specific database), while taking advantage of all TS support provided by the core or other plugins. 
 
-**Scooter**:  If we're thinking of TS on top of DS, then many of the storage details are hidden at the DS layer.  We could use CyTables, but we certainly don't have to.  We can handle the session serialization separately.  About the only real advantage using CyTables has is that if they are associated with an entity, they will be serialized in the XGMML output.  I'm not sure that's a major advantage.  I would store the data using an internal data structure -- still tabular, of course, but with a header that includes all of the information about the dependent variables and their associated independent variables, or sets of independent variables that go together.  This would be *much* more efficient to work with from a computational point of view, and easier to hook up to various kinds of backends.  We could certainly implement something in the API that looks like CyTable (could even implement CyTable if we wanted to), but believe me, there is lots in the CyTable implementation that works really well for associating them with entities that we might not want to deal with.  So, I can think of an API that looks something like:
+**Scooter**:  If we're thinking of TS on top of DS, then many of the storage details are hidden at the DS layer.  We could use CyTables, but we certainly don't have to. We can handle the session serialization separately.  About the only real advantage using CyTables has is that if they are associated with an entity, they will be serialized in the XGMML output.  I'm not sure that's a major advantage.  I would store the data using an internal data structure -- still tabular, of course, but with a header that includes all of the information about the dependent variables and their associated independent variables, or sets of independent variables that go together. This would be *much* more efficient to work with from a computational point of view, and easier to hook up to various kinds of backends.  We could certainly implement something in the API that looks like CyTable (could even implement CyTable if we wanted to), but believe me, there is lots in the CyTable implementation that works really well for associating them with entities that we might not want to deal with.  So, I can think of an API that looks something like:
 
     public List<DataTable> getAllDataTables(); // Add CyNetwork as an argument?
     public DataSeries getDataSeries(DataTable dataTable, CyIdentifiable entity);
@@ -62,7 +62,7 @@ But to play devil's advocate a little - having our own data storage increases im
 
 For more practical concerns: I would consider differentiating between returning writeable and non-writeable data (i.e. whether changes to the returned list/array will affect the stored data). This would both make the code more readable (I explicitly state that I will modify the data I got from the method) and allow us to throw an error when writing is not possible - e.g. if I construct a double[][] from a data table that is stored in a different way, I simply cannot reflect the changes automatically. Or we could just state in the contract, that the user of the API should never ever modify the data returned and use separate setXXX methods for modifying the data.
 
-Im also now in favor of ditching the link to CyNetwork as in the proposed API. Will save us a lot of trouble while the use cases that need to limit a DS to only a single network/subnetwork in the session seem obscure.
+I'm also now in favour of ditching the link to CyNetwork as in the proposed API. Will save us a lot of trouble while the use cases that need to limit a DS to only a single network/subnetwork in the session seem obscure.
 
 ## Distraction: Computed TSs
 
