@@ -24,7 +24,9 @@ TS is then a specific type of DS with time as independent variable and values of
 
 Ideas on the actual API methods have been put at [[API-variants]]
 
-# Time series storage
+# Data series storage
+
+Data series and mappings to columns are now stored with a mechanism completely separate from CyTable. Below is some discussion that led to this.
 
 I see 3 basic reasonable ways to store TSs in Cytoscape:
 
@@ -85,6 +87,8 @@ Sets of time series (e.g. repeated measurements of gene expression profiles) are
 It could also be possible to add another layer of indirection, i.e. to have a "virtual" TS that delegates all calls to a target TS and then change the target TS from a GUI.
 
 # Storage of DS metadata
+
+Currently, metadata is stored with a custom mechanism. There is no distinction between DS connected to edges and nodes - a DS may even be connected to both edges and nodes. Some discussion, now mostly obsolete, follows.
 
 Once we decide how to store the actual DS data, we need to know how to store the metadata (type of series, etc.). If we want to let plugins provide their own storage types/computed DSs, this needs to be public and needs to let plugins add plugin-specific metadata. I think a CyTable (similar to the "Time Series Table" in the prototype) would serve well in this context. The table would contain name and type of the DS and we would then maintain a mapping type -> provider. The provider would then read data from its specific columns in the table to construct the actual DS instance.
 
