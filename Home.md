@@ -5,7 +5,7 @@ This plugin is still in prototype phase, active development is underway. See [AP
 * Time series (TS) are mostly implemented
 * There is a nice import dialog for importing TSs in various formats.
 * Data series can be mapped to edges/nodes through a column of type int that is a foreign key for the data series. The only user friendly way to set it up (so far) is when the mapping is created - a string column can be used to find appropriate data series entries by their row names.
-* TSs of a selected node or edge (single selection only) is visible in the "Data Series Visual" table panel.
+* TSs of a selected nodes or edges and their neighbourhood is visible in the "Data Series Visual" table panel.
 * TSs and mappings are saved and loaded with the session.
 * The complete time series (unprocessed) are displayed in the "Data Series" panel
 
