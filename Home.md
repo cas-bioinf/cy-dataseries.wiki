@@ -3,7 +3,11 @@ _This plugin is still in beta phase, active development is underway. See [[API &
 The cy-dataseries plugin lets you enrich your networks with data series (e.g., gene expression measurements over multiple time points or conditions). It also supports some basic manipulation with the data series. While useful on its own, the cy-dataseries plugin is primarily intended as infrastructure for other plugins that perform specialized processing on time series data (e.g., regulatory network inference).
 
 #Usage
-See the [[usage page|Basic Usage]] for basic usage scenarios.
+1. Examples
+   1. [[Enriching network with expression time series from Gene expression omnibus|SOFT example]]
+   2. [[Enriching network with expression time series from .CSV/.TSV file|Tabular example]]
+   3. [[Smoothing a time series|Smoothing example]]
+2. [[Reference documentation]] for all functions of the plugin.
 
 # What works
 * All functionality is accessible through the File->Import, File->Export and Apps->Data Series menus.
