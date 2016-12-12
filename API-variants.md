@@ -1,4 +1,4 @@
-**This page is purely for historical reference, the variant 1.b was chosen.**
+**This page is purely for historical reference, the variant 1.b was chosen with some modifications. See [[Reference documentation]] for up-to-date information.**
 
 If we stick to the DS/TS distinction as outlined in [API & Design of the plugin](Design discussion of the plugin). We need to decide how to actually implement this. (man would I love C-style generics in Java, would make this a lot easier).
 
