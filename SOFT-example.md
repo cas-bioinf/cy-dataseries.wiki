@@ -1,6 +1,6 @@
 #Enriching network with expression time series from Gene expression omnibus
 
-To follow this example, download the [[sample data|sampleData/importExample.zip]]. It contains a Cytoscape session with B. subtilis regulatory network (file "Arrieta-Ortiz-et-al-2015_EV5.cys") from (Arrieta-Ortiz et al. 2015, [original source](http://msb.embopress.org/content/11/11/839#DC8)) 
+To follow this example, download the [[sample data|sampleData/importSOFT.zip]]. It contains a Cytoscape session with B. subtilis regulatory network (file "Arrieta-Ortiz-et-al-2015_EV5.cys") from (Arrieta-Ortiz et al. 2015, [original source](http://msb.embopress.org/content/11/11/839#DC8)) 
 and expression time series collected under mild potassium acetate stress (file "B.subtilis-expression (GDS5652).soft"; taken from Ter Beek A, Wijman JG, Zakrzewska A, Orij R et al. 2015, [original source](https://www.ncbi.nlm.nih.gov/sites/GDSbrowser?acc=GDS5652)).
 
 You can either watch a [video tutorial](https://youtu.be/mus0EPrexek), or follow the steps below.
