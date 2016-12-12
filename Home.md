@@ -12,7 +12,7 @@ The cy-dataseries plugin lets you enrich your networks with data series (e.g., g
 # What works
 * All functionality is accessible through the File->Import, File->Export and Apps->Data Series menus.
 * Time series and named numeric series (e.g. multiple unordered measurements) are implemented
-* There is a nice import dialog for importing series in various formats, including the SOFT format used in [Gene expression omnibus](https://www.ncbi.nlm.nih.gov/geo/).
+* There is a nice import dialog for importing series in various formats, including the SOFT format used in [Gene expression omnibus](https://www.ncbi.nlm.nih.gov/geo/). See [[SOFT example]] and [[Tabular example]].
 * Data series can be mapped to edges/nodes through a column of type int that is a foreign key for the data series. The only user friendly way to set it up (so far) is when the mapping is created - a string column can be used to find appropriate data series entries by their row names.
 * Series for a selected nodes or edges and their neighbourhood is visible in the "Data Series Visual" table panel.
 * Series and mappings are saved and loaded with the session.
