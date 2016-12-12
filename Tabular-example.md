@@ -1,13 +1,13 @@
 #Enriching network with expression time series from .CSV/.TSV file
 
-To follow this example, download the [sample data](sampleData/importExample.zip). It contains a Cytoscape session with B. subtilis regulatory network (file "Arrieta-Ortiz-et-al-2015_EV5.cys") from (Arrieta-Ortiz et al. 2015, [original source](http://msb.embopress.org/content/11/11/839#DC8)) 
+To follow this example, download the [[sample data|sampleData/importExample.zip]]. It contains a Cytoscape session with B. subtilis regulatory network (file "Arrieta-Ortiz-et-al-2015_EV5.cys") from (Arrieta-Ortiz et al. 2015, [original source](http://msb.embopress.org/content/11/11/839#DC8)) 
 and expression time series collected during germination (file "B.subtilis-germination (GSE6865).tsv"; slightly reformatted from Keijser, B.J. et al. 2007, [original source](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE6865)).
 
 
   1. Open the session ("Arrieta-Ortiz-et-al-2015_EV5.cys").
   2. Go to `File -> Import -> Data Series -> From tabular file (.csv,.tsv, etc.) ...`. 
      
-     [[examples-img/import_ds_tsv_menu.png|alt=import menu]] 
+     [[examples-img/import_tsv_menu.png|alt=import menu]] 
   3. Choose the "B.subtilis-germination (GSE6865).tsv" from the sample data directory.
   3. The tabular file import dialog is shown.
 
