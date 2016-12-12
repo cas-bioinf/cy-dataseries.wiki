@@ -1,4 +1,6 @@
-If we stick to the DS/TS distinction as outlined in [API & Design of the plugin](API & Design of the plugin). We need to decide how to actually implement this. (man would I love C-style generics in Java, would make this a lot easier).
+**This page is purely for historical reference, the variant 1.b was chosen.**
+
+If we stick to the DS/TS distinction as outlined in [API & Design of the plugin](Design discussion of the plugin). We need to decide how to actually implement this. (man would I love C-style generics in Java, would make this a lot easier).
 
 _Note: "dependent" and "independent" are IMHO not a good way to name the methods, it looks similar to each other and will make the code harder to read and easier to make mistakes. In the code below I will use "index" and "dependent", but I am open to better suggestions._
 
