@@ -3,9 +3,9 @@
 # General principles
 * The basic unit of data in this plugin is a data series (DS). A DS consists of:
   * an **index variable X** (e.g. time point, experiment condition) with N states X<sub>1</sub>, ..., X<sub>N</sub>
-  * one or more **rows** (dependent variables) Y<sub>1</sub>, .., Y<sub>M</sub>** (e.g. expression)
+  * one or more **rows** (dependent variables) Y<sub>1</sub>, .., Y<sub>M</sub>** (e.g. expression). Each row has a unique ID and a name (which may not be unique).
   * a **mapping** from entities  (edges/nodes) to DS rows by a foreign key. 
-Time series (TS) is then a specific type of DS with time as index variable and values of type double. See an example on the figure below.
+  * Specific DS types differ in what types of data they store and what are their index variables. For example time series (TS) has time as index variable and floating point values for data. 
 
 [[dataseries_structure.png|alt=Data series structure]]
 
