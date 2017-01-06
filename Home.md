@@ -1,8 +1,10 @@
-_This plugin is still in beta phase, active development is underway. The public API may change for the 1.0 version, but it is guaranteed that sessions saved with the current version will load correctly in 1.0. See [[API & design page|Design discussion of the plugin]] for some design principles and discussions that led to the current state._
+[[front_page.png]]
 
-**[Get it on Cytoscape App Store](http://apps.cytoscape.org/apps/cydataseries)**
+## **[Get it on Cytoscape App Store](http://apps.cytoscape.org/apps/cydataseries)**
 
 The cy-dataseries plugin lets you enrich your networks with data series (e.g., gene expression measurements over multiple time points or conditions). It also supports some basic manipulation with the data series. While useful on its own, the cy-dataseries plugin is primarily intended as infrastructure for other plugins that perform specialized processing on time series data (e.g., regulatory network inference).
+
+_This plugin is still in beta phase, active development is underway. The public API may change for the 1.0 version, but it is guaranteed that sessions saved with the current version will load correctly in 1.0. See [[API & design page|Design discussion of the plugin]] for some design principles and discussions that led to the current state._
 
 #Usage
 1. Examples
